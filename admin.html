@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northstar — Admin</title>
+<style>
+:root{--bg:#0c1423;--surface:#142035;--surface2:#192941;--text:#edf3ff;--muted:#93a4bd;--line:#25364e;--blue:#6688ff;--green:#2fbf87;--red:#ef6b74;--amber:#d9a33a;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:1360px;margin:0 auto;padding:22px}
+.login{max-width:380px;margin:14vh auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.login h1{font-size:19px;margin:0 0 6px}
+.login p{font-size:12.5px;color:var(--muted);margin:0 0 20px;line-height:1.6}
+.login input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);padding:0 13px;outline:none;margin-bottom:12px}
+.login input:focus{border-color:var(--blue)}
+.login button{width:100%;height:46px;border:0;border-radius:10px;background:var(--blue);color:#08101f;font-weight:800}
+.err{color:var(--red);font-size:12px;min-height:16px;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.3px;margin-right:auto}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--blue);color:#08101f;display:grid;place-items:center;font-weight:900}
+.btn{height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--line)}
+.btn.primary{background:var(--blue);color:#08101f;border-color:var(--blue)}
+.btn.danger{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:23px;letter-spacing:-.5px}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.stat.red b{color:var(--red)}
+.stat.amber b{color:var(--amber)}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.filters input,.filters select{height:38px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);padding:0 11px;outline:none}
+.filters input[type=search]{flex:1;min-width:200px}
+.filters input:focus,.filters select:focus{border-color:var(--blue)}
+.note{font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.tblwrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:900px}
+th{text-align:left;padding:11px 13px;background:var(--surface2);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:1px;position:sticky;top:0;white-space:nowrap}
+td{padding:11px 13px;border-top:1px solid var(--line);white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface2)}
+.pill{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.6px}
+.pill.declined{background:rgba(239,107,116,.15);color:var(--red)}
+.pill.blocked{background:rgba(217,163,58,.15);color:var(--amber)}
+.pill.requires_action{background:rgba(102,136,255,.15);color:var(--blue)}
+.pill.other{background:var(--surface2);color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,Consolas,monospace}
+.empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}
+.drawer{position:fixed;inset:0;background:rgba(4,9,17,.6);display:none;justify-content:flex-end;z-index:50}
+.drawer.open{display:flex}
+.panel{width:min(520px,100%);background:var(--surface);border-left:1px solid var(--line);overflow-y:auto;padding:22px}
+.panel h2{font-size:16px;margin:0 0 4px}
+.panel .sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.close{position:absolute;right:22px;top:20px}
+.grp{margin-bottom:18px}
+.grp h3{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 8px}
+.f{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.f span{color:var(--muted);flex:none}
+.f b{text-align:right;word-break:break-word;font-weight:600}
+.copy{border:0;background:none;color:var(--blue);font-size:11px;padding:0 4px}
+.hint{background:rgba(217,163,58,.1);border:1px solid rgba(217,163,58,.3);color:var(--amber);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.6;margin-bottom:18px}
+.status{font-size:12px;color:var(--muted);min-height:18px;margin-bottom:10px}
+@media(max-width:600px){.wrap{padding:14px}.panel{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="loginView">
+  <div class="login">
+    <h1>Northstar Admin</h1>
+    <p>Enter the admin token from the Apps Script log. It is stored only in this browser.</p>
+    <div class="err" id="loginErr"></div>
+    <input id="tokenInput" type="password" placeholder="Admin token" autocomplete="current-password">
+    <button id="loginBtn">Unlock dashboard</button>
+  </div>
+</div>
+
+<div class="wrap" id="appView" hidden>
+  <div class="top">
+    <div class="brand"><div class="logo">N</div>Checkout attempts</div>
+    <button class="btn" id="refreshBtn">Refresh</button>
+    <button class="btn" id="exportBtn">Export CSV</button>
+    <button class="btn danger" id="logoutBtn">Lock</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search name, email, phone, reference, card, session…">
+    <select id="outcome">
+      <option value="">All outcomes</option>
+      <option value="declined">Declined</option>
+      <option value="blocked">Blocked</option>
+      <option value="requires_action">Verification pending</option>
+    </select>
+    <input type="date" id="from" title="From date">
+    <input type="date" id="to" title="To date">
+    <button class="btn" id="clearBtn">Clear</button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="note" id="note"></div>
+  <div class="tblwrap">
+    <table>
+      <thead><tr>
+        <th>When</th><th>Outcome</th><th>Amount</th><th>Card</th>
+        <th>Name</th><th>Email</th><th>Phone</th><th>Reference</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+var TOKEN = localStorage.getItem('ns_admin_token') || '';
+var DATA = null;
+var MASK = localStorage.getItem('ns_admin_mask') === '1';
+
+function el(id){ return document.getElementById(id); }
+function esc(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function api(fn, args, ok, fail){
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail || onFail);
+  r[fn].apply(null, args || []);
+}
+function onFail(err){
+  var m = String((err && err.message) || err);
+  if (m.indexOf('unauthorized') !== -1) { lock(); el('loginErr').textContent = 'Token rejected.'; return; }
+  el('status').textContent = 'Error: ' + m;
+}
+
+/* ---- auth ---- */
+function unlock(){
+  var t = el('tokenInput').value.trim();
+  if (!t) { el('loginErr').textContent = 'Enter the token.'; return; }
+  el('loginErr').textContent = '';
+  api('adminLoad_', [t, {}], function(){
+    TOKEN = t;
+    localStorage.setItem('ns_admin_token', t);
+    el('loginView').hidden = true;
+    el('appView').hidden = false;
+    load();
+  }, function(){ el('loginErr').textContent = 'Token rejected.'; });
+}
+function lock(){
+  localStorage.removeItem('ns_admin_token');
+  TOKEN = '';
+  DATA = null;
+  el('appView').hidden = true;
+  el('loginView').hidden = false;
+  el('tokenInput').value = '';
+  closeDrawer();
+}
+el('loginBtn').onclick = unlock;
+el('tokenInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') unlock(); });
+el('logoutBtn').onclick = lock;
+
+/* ---- data ---- */
+function opts(){
+  return { q: el('q').value, outcome: el('outcome').value, from: el('from').value, to: el('to').value };
+}
+function load(){
+  if (!TOKEN) return;
+  el('status').textContent = 'Loading…';
+  api('adminLoad_', [TOKEN, opts()], function(res){
+    DATA = res;
+    el('status').textContent = '';
+    renderStats(res.stats);
+    renderRows(res);
+  });
+}
+function renderStats(s){
+  el('stats').innerHTML =
+    card(s.total, 'Total attempts') +
+    card(s.declined, 'Declined', 'red') +
+    card(s.blocked, 'Blocked', 'amber') +
+    card(s.today, 'Today') +
+    card(s.customers, 'Customers');
+}
+function card(v, label, cls){
+  return '<div class="stat ' + (cls || '') + '"><b>' + esc(v) + '</b><span>' + esc(label) + '</span></div>';
+}
+function renderRows(res){
+  var rows = res.rows || [];
+  el('note').textContent = res.total > rows.length
+    ? 'Showing the newest ' + rows.length + ' of ' + res.total + ' matching attempts. Narrow the filters or export to see all.'
+    : res.total + ' matching attempt' + (res.total === 1 ? '' : 's') + '.';
+  if (!rows.length) { el('tbody').innerHTML = '<tr><td colspan="8"><div class="empty">No attempts match.</div></td></tr>'; return; }
+  el('tbody').innerHTML = rows.map(function(r, i){
+    var o = String(r['Outcome'] || '');
+    var cls = o === 'declined' || o === 'blocked' || o === 'requires_action' ? o : 'other';
+    return '<tr data-i="' + i + '">'
+      + '<td class="mono">' + esc(fmtDate(r['Timestamp'])) + '</td>'
+      + '<td><span class="pill ' + cls + '">' + esc(o.replace('_',' ')) + '</span></td>'
+      + '<td class="mono">$' + esc(Number(r['Amount'] || 0).toFixed(2)) + '</td>'
+      + '<td>' + esc(r['Network'] || '—') + ' •••• ' + esc(r['Card Last-4'] || '????') + '</td>'
+      + '<td>' + esc(r['Cardholder Name'] || '—') + '</td>'
+      + '<td>' + esc(r['Customer Email'] || '—') + '</td>'
+      + '<td class="mono">' + esc(r['Customer Phone'] || '—') + '</td>'
+      + '<td class="mono">' + esc(r['Reference'] || '—') + '</td>'
+      + '</tr>';
+  }).join('');
+  Array.prototype.forEach.call(el('tbody').querySelectorAll('tr'), function(tr){
+    tr.onclick = function(){ openDrawer(rows[Number(tr.dataset.i)]); };
+  });
+}
+function fmtDate(iso){
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleString();
+}
+
+/* ---- drawer ---- */
+function openDrawer(r){
+  var pan = String(r['Card Number'] || '');
+  var masked = MASK && pan ? '•••• •••• •••• ' + esc(r['Card Last-4'] || '') : esc(fmtPan(pan));
+  var cvv = MASK && r['CVV (exact)'] ? '•••' : esc(r['CVV (exact)'] || '—');
+  var hint = r['Decline Code'] ? esc(r['Decline Code']) : '';
+
+  el('panel').innerHTML =
+    '<button class="btn close" id="closeBtn">Close</button>'
+    + '<h2>' + esc(r['Cardholder Name'] || 'Attempt') + '</h2>'
+    + '<div class="sub">' + esc(fmtDate(r['Timestamp'])) + ' · row ' + esc(r['_row']) + '</div>'
+    + '<div class="grp"><h3>Customer</h3>'
+      + f('Email', r['Customer Email'], r['Customer Email'] ? 'mailto:' + r['Customer Email'] : '')
+      + f('Phone', r['Customer Phone'], r['Customer Phone'] ? 'tel:' + String(r['Customer Phone']).replace(/[^\d+]/g,'') : '')
+      + f('Billing ZIP', r['ZIP'])
+      + f('Customer local time', r['Timezone'])
+    + '</div>'
+    + '<div class="grp"><h3>Order</h3>'
+      + f('Order ID', r['Order'])
+      + f('Amount', '$' + Number(r['Amount'] || 0).toFixed(2))
+      + f('Discount', r['Discount'] ? '-$' + Number(r['Discount']).toFixed(2) : 'none')
+      + f('Coupon', r['Coupon'] || 'none')
+      + f('Save card requested', r['Save Card'])
+    + '</div>'
+    + '<div class="grp"><h3>Card</h3>'
+      + f('Number', masked, '', fmtPan(pan))
+      + f('Number as entered', r['Card Number (as entered)'])
+      + f('Expiry', r['Expiry'])
+      + f('CVV', cvv, '', r['CVV (exact)'])
+      + f('Brand', r['Network'])
+      + f('Issuer', r['Issuer'])
+      + f('Type', r['Funding'])
+      + f('Country', r['Country'])
+    + '</div>'
+    + '<div class="grp"><h3>Outcome</h3>'
+      + f('Status', r['Outcome'])
+      + f('Decline code', hint)
+      + f('Attempt', r['Attempt #'] + ' of 2')
+    + '</div>'
+    + (hint ? '<div class="hint">' + hintText(String(r['Decline Code'])) + '</div>' : '')
+    + '<div class="grp"><h3>Process trail</h3>'
+      + f('Reference', r['Reference'])
+      + f('Session ID', r['Session ID'])
+      + f('Card hash', r['Card Hash'])
+      + f('Page', r['Page URL'])
+      + f('Referrer', r['Referrer'] || 'direct')
+      + f('Language', r['Language'])
+      + f('Viewport', r['Screen'])
+      + f('Platform', r['Platform'])
+      + f('Browser', r['User Agent'])
+    + '</div>';
+
+  el('drawer').classList.add('open');
+  el('closeBtn').onclick = closeDrawer;
+  Array.prototype.forEach.call(el('panel').querySelectorAll('[data-copy]'), function(b){
+    b.onclick = function(){
+      var v = b.getAttribute('data-copy');
+      if (navigator.clipboard) navigator.clipboard.writeText(v);
+      b.textContent = 'copied';
+      setTimeout(function(){ b.textContent = 'copy'; }, 1200);
+    };
+  });
+}
+function f(label, value, href, copy){
+  var shown = value == null || value === '' ? '—' : esc(value);
+  var body = href ? '<a href="' + esc(href) + '">' + shown + '</a>' : shown;
+  var btn = copy ? ' <button class="copy" data-copy="' + esc(copy) + '">copy</button>' : '';
+  return '<div class="f"><span>' + esc(label) + '</span><b>' + body + btn + '</b></div>';
+}
+function closeDrawer(){ el('drawer').classList.remove('open'); }
+el('drawer').onclick = function(e){ if (e.target === el('drawer')) closeDrawer(); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+
+var HINTS = {
+  do_not_honor: 'Generic issuer decline. Call the customer, confirm the details, retry or use another card.',
+  insufficient_funds: 'Ask the customer to top up or pay with another card.',
+  incorrect_cvc: 'Security code mismatch — usually a typo. Confirm and retry.',
+  expired_card: 'Card has expired. Request a current card.',
+  incorrect_zip: 'Billing ZIP does not match the card statement address.',
+  card_velocity_exceeded: 'Too many attempts. Nothing was charged; take payment manually or with another card.',
+  verification_incomplete: 'Bank verification abandoned or timed out. Ask the customer to complete the prompt.'
+};
+function hintText(code){ return esc(HINTS[code] || 'Contact the customer to confirm the details.'); }
+function fmtPan(d){
+  if (!d) return '';
+  if (d.length === 15) return d.replace(/(\d{4})(\d{6})(\d{5})/, '$1 $2 $3');
+  return d.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+/* ---- controls ---- */
+var timer = null;
+function debounceLoad(){ clearTimeout(timer); timer = setTimeout(load, 320); }
+el('q').addEventListener('input', debounceLoad);
+el('outcome').addEventListener('change', load);
+el('from').addEventListener('change', load);
+el('to').addEventListener('change', load);
+el('refreshBtn').onclick = load;
+el('clearBtn').onclick = function(){
+  el('q').value = ''; el('outcome').value = ''; el('from').value = ''; el('to').value = '';
+  load();
+};
+el('exportBtn').onclick = function(){
+  el('status').textContent = 'Building CSV…';
+  api('adminCsv_', [TOKEN, opts()], function(res){
+    el('status').textContent = 'Exported ' + res.count + ' row(s).';
+    var blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = res.filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  });
+};
+
+/* ---- boot ---- */
+if (TOKEN) {
+  el('loginView').hidden = true;
+  el('appView').hidden = false;
+  load();
+}
+setInterval(function(){ if (TOKEN && !document.hidden) load(); }, 60000);
+</script>
+</body>
+</html>

